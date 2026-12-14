@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Analyzer + Job Matcher</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">RA</div>
+        <div>
+          <h1>Resume Analyzer <span class="accent">+ Job Matcher</span></h1>
+          <p class="subtitle">Instant ATS Readiness Score, Skill Extraction &amp; JD Compatibility</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="apiConfigBtn" class="btn btn-ghost" title="Set Backend API URL (for Vercel + Render split deploy)">API URL</button>
+        <a id="apiDocsLink" href="/docs" target="_blank" rel="noopener" class="btn btn-ghost">API Docs</a>
+        <button id="exportReportBtn" class="btn btn-secondary" disabled>Export JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Left Column: Upload + Saved Resumes -->
+    <aside class="sidebar">
+      <section class="card upload-card">
+        <h2>Upload Resume (PDF)</h2>
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload PDF resume">
+          <input id="fileInput" type="file" accept=".pdf,application/pdf" hidden />
+          <div class="drop-icon">📄</div>
+          <p class="drop-title">Drop your PDF here or <span class="link-text">browse</span></p>
+          <p class="drop-hint">PDF only • Max 5 MB</p>
+        </div>
+        <div id="uploadStatus" class="status-banner hidden"></div>
+      </section>
+
+      <section class="card library-card">
+        <div class="card-header-row">
+          <h2>Saved Resumes</h2>
+          <span id="resumeCountBadge" class="badge">0</span>
+        </div>
+        <div id="resumeList" class="resume-list">
+          <p class="muted-empty">No resumes uploaded yet.</p>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Column: Workspace -->
+    <section class="workspace">
+      <!-- Empty state before selecting a resume -->
+      <div id="emptyWorkspace" class="card empty-state">
+        <div class="empty-emoji">🎯</div>
+        <h2>Analyze a Resume &amp; Match Against Any Job</h2>
+        <p>
+          Upload a PDF resume on the left or pick an existing resume from your library
+          to inspect its ATS score, extracted skills, improvement tips, and job match fit.
+        </p>
+      </div>
+
+      <!-- Active Resume Workspace -->
+      <div id="activeWorkspace" class="hidden">
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="overview">ATS Analysis &amp; Skills</button>
+          <button class="tab-btn" data-tab="matcher">Job Description Matcher</button>
+          <button class="tab-btn" data-tab="rawtext">Extracted Text</button>
+        </div>
+
+        <!-- TAB 1: Overview / ATS Analysis -->
+        <div id="tab-overview" class="tab-panel active">
+          <div class="grid-2">
+            <!-- Candidate + ATS Gauge Card -->
+            <div class="card score-card">
+              <div class="score-hero">
+                <div class="gauge-wrap">
+                  <svg class="gauge" viewBox="0 0 120 120">
+                    <circle class="gauge-bg" cx="60" cy="60" r="52" />
+                    <circle id="atsGaugeFill" class="gauge-fill" cx="60" cy="60" r="52" />
+                  </svg>
+                  <div class="gauge-text">
+                    <span id="atsScoreVal">0</span>
+                    <small>/ 100</small>
+                  </div>
+                </div>
+                <div class="score-meta">
+                  <div class="grade-row">
+                    <span id="atsGradeBadge" class="grade-pill">A</span>
+                    <span id="atsReadinessLabel" class="readiness-text">ATS Ready</span>
+                  </div>
+                  <h2 id="candidateName">Candidate</h2>
+                  <p id="candidateStats" class="muted-line"></p>
+                  <div id="contactPills" class="contact-pills"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Score Breakdown Card -->
+            <div class="card">
+              <h3>ATS Score Breakdown</h3>
+              <div id="breakdownBars" class="breakdown-list"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Strengths & Improvements -->
+            <div class="card">
+              <h3>Strengths</h3>
+              <ul id="strengthsList" class="bullet-list strengths-list"></ul>
+
+              <h3 class="mt-20">Actionable Improvements</h3>
+              <div id="improvementsList" class="improvements-list"></div>
+            </div>
+
+            <!-- Sections & Suggested Roles -->
+            <div class="card">
+              <h3>Section Check</h3>
+              <div id="sectionsPills" class="chip-group"></div>
+
+              <h3 class="mt-20">Best-Fit Role Recommendations</h3>
+              <div id="suggestedRoles" class="roles-list"></div>
+
+              <h3 class="mt-20">Education &amp; Metrics</h3>
+              <div id="eduMetricsBox" class="edu-metrics"></div>
+            </div>
+          </div>
+
+          <!-- Extracted Skills by Category -->
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Detected Skills by Category</h3>
+              <span id="totalSkillsBadge" class="badge">0 skills</span>
+            </div>
+            <div id="skillsByCategory" class="skills-categories"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Job Matcher -->
+        <div id="tab-matcher" class="tab-panel">
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Match Against a Job Description</h3>
+              <div id="sampleJdButtons" class="sample-jd-pills"></div>
+            </div>
+            <form id="matchForm" class="match-form">
+              <div class="form-row">
+                <label for="jobTitleInput">Target Job Title</label>
+                <input id="jobTitleInput" type="text" placeholder="e.g. AI / ML Engineer" value="Target Role" />
+              </div>
+              <div class="form-row">
+                <label for="jdInput">Paste Job Description</label>
+                <textarea id="jdInput" rows="6" placeholder="Paste the full job description here (requirements, tech stack, responsibilities)..."></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="runMatchBtn" class="btn btn-primary">Analyze Job Match</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Match Results -->
+          <div id="matchResults" class="hidden">
+            <div class="grid-2">
+              <div class="card score-card">
+                <div class="score-hero">
+                  <div class="gauge-wrap">
+                    <svg class="gauge" viewBox="0 0 120 120">
+                      <circle class="gauge-bg" cx="60" cy="60" r="52" />
+                      <circle id="matchGaugeFill" class="gauge-fill" cx="60" cy="60" r="52" />
+                    </svg>
+                    <div class="gauge-text">
+                      <span id="matchScoreVal">0%</span>
+                      <small>Fit</small>
+                    </div>
+                  </div>
+                  <div class="score-meta">
+                    <span id="matchVerdictBadge" class="grade-pill">Match</span>
+                    <h2 id="matchJobTitle">Target Role</h2>
+                    <div id="matchSubScores" class="subscore-grid"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Tailored Recommendations</h3>
+                <ul id="matchRecommendations" class="bullet-list"></ul>
+                <h3 class="mt-20">Resume Bullet Tips</h3>
+                <ul id="matchBulletTips" class="bullet-list"></ul>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="card">
+                <h3>Matched Skills ✅</h3>
+                <div id="matchedSkillsChips" class="chip-group"></div>
+              </div>
+              <div class="card">
+                <h3>Missing Skills ⚠️</h3>
+                <div id="missingSkillsChips" class="chip-group"></div>
+              </div>
+              <div class="card">
+                <h3>Bonus Skills ✨</h3>
+                <div id="bonusSkillsChips" class="chip-group"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Match History -->
+          <div class="card">
+            <h3>Previous Job Matches for This Resume</h3>
+            <div id="matchHistoryList" class="history-list">
+              <p class="muted-empty">No job matches run for this resume yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Raw Extracted Text -->
+        <div id="tab-rawtext" class="tab-panel">
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Extracted PDF Text</h3>
+              <button id="copyTextBtn" class="btn btn-secondary">Copy Text</button>
+            </div>
+            <pre id="rawTextPre" class="raw-text-box"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/config.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
