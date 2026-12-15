@@ -1,39 +1,78 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Resume Analyzer + Job Matcher</title>
+  <title>ResumeIQ — Resume Analyzer &amp; Job Matcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
+  <div class="bg-mesh" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">RA</div>
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="m9 15 2 2 4-4"/>
+          </svg>
+        </div>
         <div>
-          <h1>Resume Analyzer <span class="accent">+ Job Matcher</span></h1>
-          <p class="subtitle">Instant ATS Readiness Score, Skill Extraction &amp; JD Compatibility</p>
+          <div class="brand-title-row">
+            <h1>ResumeIQ</h1>
+            <span class="version-pill">ATS + Matcher</span>
+          </div>
+          <p class="subtitle">AI-free deterministic ATS audit, skill extraction &amp; job fit scoring</p>
         </div>
       </div>
+
       <div class="topbar-actions">
-        <button id="apiConfigBtn" class="btn btn-ghost" title="Set Backend API URL (for Vercel + Render split deploy)">API URL</button>
+        <span id="serverStatusPill" class="server-pill" title="Backend connection status">
+          <span class="status-dot"></span>
+          <span id="serverStatusText">Connecting...</span>
+        </span>
+        <button id="themeToggleBtn" class="btn btn-icon" title="Toggle Light / Dark theme" aria-label="Toggle theme">
+          <svg id="themeIconSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="apiConfigBtn" class="btn btn-ghost" title="Configure Backend API URL">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>API URL</span>
+        </button>
         <a id="apiDocsLink" href="/docs" target="_blank" rel="noopener" class="btn btn-ghost">API Docs</a>
-        <button id="exportReportBtn" class="btn btn-secondary" disabled>Export JSON</button>
+        <button id="exportReportBtn" class="btn btn-primary" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export JSON</span>
+        </button>
       </div>
     </div>
   </header>
 
   <main class="container main-layout">
-    <!-- Left Column: Upload + Saved Resumes -->
+    <!-- Left Sidebar -->
     <aside class="sidebar">
       <section class="card upload-card">
-        <h2>Upload Resume (PDF)</h2>
+        <div class="card-header-row">
+          <h2>Upload Resume</h2>
+          <span class="hint-chip">PDF • 5 MB max</span>
+        </div>
         <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload PDF resume">
           <input id="fileInput" type="file" accept=".pdf,application/pdf" hidden />
-          <div class="drop-icon">📄</div>
-          <p class="drop-title">Drop your PDF here or <span class="link-text">browse</span></p>
-          <p class="drop-hint">PDF only • Max 5 MB</p>
+          <div class="drop-icon-ring">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <p class="drop-title">Drag &amp; drop PDF or <span class="link-text">browse file</span></p>
+          <p class="drop-hint">Instant text extraction &amp; 100-pt ATS scoring</p>
         </div>
         <div id="uploadStatus" class="status-banner hidden"></div>
       </section>
@@ -44,33 +83,91 @@
           <span id="resumeCountBadge" class="badge">0</span>
         </div>
         <div id="resumeList" class="resume-list">
-          <p class="muted-empty">No resumes uploaded yet.</p>
+          <div class="skeleton-list">
+            <div class="skeleton-item"></div>
+            <div class="skeleton-item"></div>
+          </div>
         </div>
       </section>
     </aside>
 
-    <!-- Right Column: Workspace -->
+    <!-- Main Workspace -->
     <section class="workspace">
-      <!-- Empty state before selecting a resume -->
+      <!-- Empty / Welcome Hero -->
       <div id="emptyWorkspace" class="card empty-state">
-        <div class="empty-emoji">🎯</div>
-        <h2>Analyze a Resume &amp; Match Against Any Job</h2>
-        <p>
-          Upload a PDF resume on the left or pick an existing resume from your library
-          to inspect its ATS score, extracted skills, improvement tips, and job match fit.
+        <div class="hero-badge">ATS &amp; Job Fit Studio</div>
+        <h2>Turn Your Resume Into an Interview Magnet</h2>
+        <p class="hero-sub">
+          Upload a PDF resume on the left (or choose one from your library) to get an instant
+          100-point ATS audit, categorized skill map, and side-by-side job description matching.
         </p>
+
+        <div class="feature-grid">
+          <div class="feature-tile">
+            <div class="feature-icon indigo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <h3>ATS Readiness Score</h3>
+            <p>6-factor audit across structure, contact links, skills, metrics, and action verbs.</p>
+          </div>
+          <div class="feature-tile">
+            <div class="feature-icon emerald">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <h3>Job Description Matcher</h3>
+            <p>Weighted skill match + TF-IDF similarity showing exact missing keywords.</p>
+          </div>
+          <div class="feature-tile">
+            <div class="feature-icon amber">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <h3>Role Recommendations</h3>
+            <p>Automatic best-fit tech role detection with tailored bullet improvement tips.</p>
+          </div>
+        </div>
       </div>
 
-      <!-- Active Resume Workspace -->
+      <!-- Active Workspace -->
       <div id="activeWorkspace" class="hidden">
-        <!-- Tabs -->
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="overview">ATS Analysis &amp; Skills</button>
-          <button class="tab-btn" data-tab="matcher">Job Description Matcher</button>
-          <button class="tab-btn" data-tab="rawtext">Extracted Text</button>
+        <!-- Quick KPI Summary Bar -->
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <span class="kpi-label">ATS Score</span>
+            <strong id="kpiAts" class="kpi-val">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Skills Detected</span>
+            <strong id="kpiSkills" class="kpi-val">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Experience</span>
+            <strong id="kpiExp" class="kpi-val">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Quantified Metrics</span>
+            <strong id="kpiMetrics" class="kpi-val">—</strong>
+          </div>
         </div>
 
-        <!-- TAB 1: Overview / ATS Analysis -->
+        <!-- Segmented Tabs -->
+        <div class="tabs-bar">
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" data-tab="overview" role="tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+              <span>ATS Overview &amp; Skills</span>
+            </button>
+            <button class="tab-btn" data-tab="matcher" role="tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              <span>Job Description Matcher</span>
+            </button>
+            <button class="tab-btn" data-tab="rawtext" role="tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>Extracted Text</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: Overview -->
         <div id="tab-overview" class="tab-panel active">
           <div class="grid-2">
             <!-- Candidate + ATS Gauge Card -->
@@ -88,7 +185,7 @@
                 </div>
                 <div class="score-meta">
                   <div class="grade-row">
-                    <span id="atsGradeBadge" class="grade-pill">A</span>
+                    <span id="atsGradeBadge" class="grade-pill">Grade A</span>
                     <span id="atsReadinessLabel" class="readiness-text">ATS Ready</span>
                   </div>
                   <h2 id="candidateName">Candidate</h2>
@@ -100,7 +197,10 @@
 
             <!-- Score Breakdown Card -->
             <div class="card">
-              <h3>ATS Score Breakdown</h3>
+              <div class="card-header-row">
+                <h3>ATS Score Breakdown</h3>
+                <span class="hint-chip">Weighted 100 pts</span>
+              </div>
               <div id="breakdownBars" class="breakdown-list"></div>
             </div>
           </div>
@@ -108,22 +208,22 @@
           <div class="grid-2">
             <!-- Strengths & Improvements -->
             <div class="card">
-              <h3>Strengths</h3>
+              <h3>What's Working Well</h3>
               <ul id="strengthsList" class="bullet-list strengths-list"></ul>
 
-              <h3 class="mt-20">Actionable Improvements</h3>
+              <h3 class="mt-20">Priority Improvements</h3>
               <div id="improvementsList" class="improvements-list"></div>
             </div>
 
             <!-- Sections & Suggested Roles -->
             <div class="card">
-              <h3>Section Check</h3>
+              <h3>Resume Section Audit</h3>
               <div id="sectionsPills" class="chip-group"></div>
 
               <h3 class="mt-20">Best-Fit Role Recommendations</h3>
               <div id="suggestedRoles" class="roles-list"></div>
 
-              <h3 class="mt-20">Education &amp; Metrics</h3>
+              <h3 class="mt-20">Education &amp; Impact Metrics</h3>
               <div id="eduMetricsBox" class="edu-metrics"></div>
             </div>
           </div>
@@ -142,20 +242,27 @@
         <div id="tab-matcher" class="tab-panel">
           <div class="card">
             <div class="card-header-row">
-              <h3>Match Against a Job Description</h3>
+              <div>
+                <h3>Match Resume Against Job Description</h3>
+                <p class="card-sub">Paste any JD or pick a sample role preset below to compute skill fit &amp; keyword gaps.</p>
+              </div>
               <div id="sampleJdButtons" class="sample-jd-pills"></div>
             </div>
+
             <form id="matchForm" class="match-form">
               <div class="form-row">
                 <label for="jobTitleInput">Target Job Title</label>
                 <input id="jobTitleInput" type="text" placeholder="e.g. AI / ML Engineer" value="Target Role" />
               </div>
               <div class="form-row">
-                <label for="jdInput">Paste Job Description</label>
+                <label for="jdInput">Job Description</label>
                 <textarea id="jdInput" rows="6" placeholder="Paste the full job description here (requirements, tech stack, responsibilities)..."></textarea>
               </div>
               <div class="form-actions">
-                <button type="submit" id="runMatchBtn" class="btn btn-primary">Analyze Job Match</button>
+                <button type="submit" id="runMatchBtn" class="btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <span>Analyze Job Match</span>
+                </button>
               </div>
             </form>
           </div>
@@ -192,16 +299,25 @@
             </div>
 
             <div class="grid-3">
-              <div class="card">
-                <h3>Matched Skills ✅</h3>
+              <div class="card skill-diff-card">
+                <div class="card-header-row">
+                  <h3>Matched Skills</h3>
+                  <span class="dot-pill dot-success">Present</span>
+                </div>
                 <div id="matchedSkillsChips" class="chip-group"></div>
               </div>
-              <div class="card">
-                <h3>Missing Skills ⚠️</h3>
+              <div class="card skill-diff-card">
+                <div class="card-header-row">
+                  <h3>Missing Skills</h3>
+                  <span class="dot-pill dot-danger">Gap</span>
+                </div>
                 <div id="missingSkillsChips" class="chip-group"></div>
               </div>
-              <div class="card">
-                <h3>Bonus Skills ✨</h3>
+              <div class="card skill-diff-card">
+                <div class="card-header-row">
+                  <h3>Bonus Skills</h3>
+                  <span class="dot-pill dot-info">Extra</span>
+                </div>
                 <div id="bonusSkillsChips" class="chip-group"></div>
               </div>
             </div>
@@ -209,7 +325,7 @@
 
           <!-- Match History -->
           <div class="card">
-            <h3>Previous Job Matches for This Resume</h3>
+            <h3>Previous Job Matches</h3>
             <div id="matchHistoryList" class="history-list">
               <p class="muted-empty">No job matches run for this resume yet.</p>
             </div>
@@ -229,6 +345,30 @@
       </div>
     </section>
   </main>
+
+  <!-- API Settings Modal -->
+  <div id="apiModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <h3 id="apiModalTitle">Backend API Configuration</h3>
+        <button id="closeApiModalBtn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="card-sub">
+        Set your FastAPI server URL (for split Vercel + Render hosting) or leave blank to use the current origin.
+      </p>
+      <div class="form-row mt-12">
+        <label for="apiUrlInput">Backend Base URL</label>
+        <input id="apiUrlInput" type="url" placeholder="https://resume-analyzer-api-l2fg.onrender.com" />
+      </div>
+      <div class="modal-actions">
+        <button id="resetApiUrlBtn" type="button" class="btn btn-ghost">Use Default</button>
+        <button id="saveApiUrlBtn" type="button" class="btn btn-primary">Save &amp; Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="/config.js"></script>
   <script src="/static/app.js"></script>

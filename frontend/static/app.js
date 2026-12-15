@@ -11,8 +11,11 @@ const el = (id) => document.getElementById(id);
 
 function getApiBaseUrl() {
   const saved = localStorage.getItem("API_BASE_URL");
-  const raw = (saved !== null ? saved : window.API_BASE_URL || "").trim();
-  return raw.replace(/\/+$/, "");
+  if (saved !== null) return saved.trim().replace(/\/+$/, "");
+  if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
+    return "";
+  }
+  return (window.API_BASE_URL || "").trim().replace(/\/+$/, "");
 }
 
 function apiUrl(path) {
@@ -24,6 +27,16 @@ function syncApiDocsLink() {
   if (docsLink) docsLink.href = apiUrl("/docs");
 }
 
+function showToast(message, type = "info") {
+  const container = el("toastContainer");
+  if (!container) return;
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3400);
+}
+
 function showUploadStatus(message, type = "info") {
   const banner = el("uploadStatus");
   banner.textContent = message;
@@ -31,11 +44,17 @@ function showUploadStatus(message, type = "info") {
   banner.classList.remove("hidden");
 }
 
+function scoreToneClass(score) {
+  if (score >= 70) return "";
+  if (score >= 50) return "warn";
+  return "danger";
+}
+
 function applyBadgeTone(elementId, score) {
   const badge = el(elementId);
   badge.classList.remove("warn", "danger");
-  if (score < 50) badge.classList.add("danger");
-  else if (score < 70) badge.classList.add("warn");
+  const tone = scoreToneClass(score);
+  if (tone) badge.classList.add(tone);
 }
 
 function setGauge(circleId, value) {
@@ -44,9 +63,9 @@ function setGauge(circleId, value) {
   const clamped = Math.max(0, Math.min(100, value));
   circle.style.strokeDashoffset = circumference - (clamped / 100) * circumference;
 
-  if (clamped >= 75) circle.style.stroke = "#10b981";
-  else if (clamped >= 55) circle.style.stroke = "#f59e0b";
-  else circle.style.stroke = "#ef4444";
+  if (clamped >= 75) circle.style.stroke = "var(--success)";
+  else if (clamped >= 55) circle.style.stroke = "var(--warning)";
+  else circle.style.stroke = "var(--danger)";
 }
 
 function escapeHtml(str) {
@@ -66,6 +85,47 @@ async function fetchJson(url, options = {}) {
   return data;
 }
 
+function initTheme() {
+  const saved = localStorage.getItem("THEME") || "light";
+  applyTheme(saved);
+  el("themeToggleBtn")?.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    const next = current === "light" ? "dark" : "light";
+    applyTheme(next);
+    localStorage.setItem("THEME", next);
+  });
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  const sun = el("themeIconSun");
+  const moon = el("themeIconMoon");
+  if (theme === "dark") {
+    sun?.classList.remove("hidden");
+    moon?.classList.add("hidden");
+  } else {
+    sun?.classList.add("hidden");
+    moon?.classList.remove("hidden");
+  }
+}
+
+async function checkBackendHealth() {
+  const pill = el("serverStatusPill");
+  const text = el("serverStatusText");
+  if (!pill || !text) return;
+
+  pill.classList.remove("online", "offline");
+  text.textContent = "Connecting...";
+  try {
+    await fetchJson("/health");
+    pill.classList.add("online");
+    text.textContent = "API Online";
+  } catch {
+    pill.classList.add("offline");
+    text.textContent = "API Offline";
+  }
+}
+
 async function loadSampleJds() {
   try {
     state.sampleJds = await fetchJson("/api/sample-jds");
@@ -79,6 +139,8 @@ async function loadSampleJds() {
 
     container.querySelectorAll(".sample-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
+        container.querySelectorAll(".sample-pill").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
         const jd = state.sampleJds.find((item) => item.id === btn.dataset.jdId);
         if (!jd) return;
         el("jobTitleInput").value = jd.title;
@@ -91,7 +153,13 @@ async function loadSampleJds() {
 }
 
 async function loadResumes(selectId = null) {
-  state.resumes = await fetchJson("/api/resumes");
+  try {
+    state.resumes = await fetchJson("/api/resumes");
+  } catch (err) {
+    el("resumeList").innerHTML = `<p class="muted-empty">Unable to reach backend API. Check "API URL" or wait for Render wake-up.</p>`;
+    return;
+  }
+
   el("resumeCountBadge").textContent = String(state.resumes.length);
   renderResumeList();
 
@@ -110,7 +178,7 @@ async function loadResumes(selectId = null) {
 function renderResumeList() {
   const listEl = el("resumeList");
   if (!state.resumes.length) {
-    listEl.innerHTML = `<p class="muted-empty">No resumes uploaded yet.</p>`;
+    listEl.innerHTML = `<p class="muted-empty">No resumes uploaded yet. Drop a PDF above to start.</p>`;
     return;
   }
 
@@ -118,6 +186,7 @@ function renderResumeList() {
     .map((r) => {
       const isActive = r.resume_id === state.activeResumeId;
       const title = r.candidate_name || r.filename || "Resume";
+      const tone = scoreToneClass(r.ats_score);
       return `
         <div class="resume-item ${isActive ? "active" : ""}" data-id="${escapeHtml(r.resume_id)}">
           <div class="resume-item-info">
@@ -125,7 +194,7 @@ function renderResumeList() {
             <div class="resume-item-sub">${escapeHtml(r.filename || "PDF")} • ${r.word_count} words</div>
           </div>
           <div class="resume-item-actions">
-            <span class="score-mini">${r.ats_score}</span>
+            <span class="score-mini ${tone}">${r.ats_score}</span>
             <button class="icon-btn delete-resume-btn" title="Delete resume" data-del-id="${escapeHtml(r.resume_id)}">✕</button>
           </div>
         </div>
@@ -144,11 +213,16 @@ function renderResumeList() {
     btn.addEventListener("click", async (e) => {
       e.stopPropagation();
       const id = btn.dataset.delId;
-      await fetchJson(`/api/resumes/${id}`, { method: "DELETE" });
-      if (state.activeResumeId === id) {
-        state.activeResumeId = null;
+      try {
+        await fetchJson(`/api/resumes/${id}`, { method: "DELETE" });
+        if (state.activeResumeId === id) {
+          state.activeResumeId = null;
+        }
+        showToast("Resume deleted.", "info");
+        await loadResumes();
+      } catch (err) {
+        showToast(err.message, "error");
       }
-      await loadResumes();
     });
   });
 }
@@ -180,6 +254,12 @@ async function selectResume(resumeId) {
 function renderAnalysis(data) {
   const { parsed, analysis, pages } = data;
 
+  // KPI strip
+  el("kpiAts").textContent = `${analysis.ats_score} / 100 (${analysis.grade})`;
+  el("kpiSkills").textContent = `${parsed.all_skills.length} detected`;
+  el("kpiExp").textContent = `${parsed.estimated_experience_years} yrs`;
+  el("kpiMetrics").textContent = `${parsed.metrics_found.length} found`;
+
   setGauge("atsGaugeFill", analysis.ats_score);
   el("atsScoreVal").textContent = String(analysis.ats_score);
   el("atsGradeBadge").textContent = `Grade ${analysis.grade}`;
@@ -192,10 +272,10 @@ function renderAnalysis(data) {
     `${parsed.experience_level} (${parsed.estimated_experience_years} yrs)`;
 
   const contactItems = [];
-  if (parsed.contact.email) contactItems.push(`📧 ${parsed.contact.email}`);
-  if (parsed.contact.phone) contactItems.push(`📞 ${parsed.contact.phone}`);
-  if (parsed.contact.linkedin) contactItems.push(`🔗 ${parsed.contact.linkedin}`);
-  if (parsed.contact.github) contactItems.push(`💻 ${parsed.contact.github}`);
+  if (parsed.contact.email) contactItems.push(`Email: ${parsed.contact.email}`);
+  if (parsed.contact.phone) contactItems.push(`Phone: ${parsed.contact.phone}`);
+  if (parsed.contact.linkedin) contactItems.push(parsed.contact.linkedin);
+  if (parsed.contact.github) contactItems.push(parsed.contact.github);
   el("contactPills").innerHTML = contactItems.length
     ? contactItems.map((c) => `<span class="chip">${escapeHtml(c)}</span>`).join("")
     : `<span class="chip chip-danger">No contact info detected</span>`;
@@ -280,7 +360,7 @@ function renderAnalysis(data) {
         .map(
           ([cat, skills]) => `
           <div class="skill-cat-box">
-            <h4>${escapeHtml(cat)}</h4>
+            <h4>${escapeHtml(cat)} (${skills.length})</h4>
             <div class="chip-group">
               ${skills.map((s) => `<span class="chip chip-info">${escapeHtml(s)}</span>`).join("")}
             </div>
@@ -334,17 +414,18 @@ function renderMatchHistory(items) {
     return;
   }
   container.innerHTML = items
-    .map(
-      (item) => `
-      <div class="history-row">
-        <div>
-          <strong>${escapeHtml(item.job_title)}</strong>
-          <div class="resume-item-sub">${escapeHtml(item.fit_verdict)} • ${new Date(item.created_at).toLocaleString()}</div>
+    .map((item) => {
+      const tone = scoreToneClass(item.match_score);
+      return `
+        <div class="history-row">
+          <div>
+            <strong>${escapeHtml(item.job_title)}</strong>
+            <div class="resume-item-sub">${escapeHtml(item.fit_verdict)} • ${new Date(item.created_at).toLocaleString()}</div>
+          </div>
+          <span class="score-mini ${tone}">${item.match_score}%</span>
         </div>
-        <span class="score-mini">${item.match_score}%</span>
-      </div>
-    `
-    )
+      `;
+    })
     .join("");
 }
 
@@ -364,10 +445,49 @@ async function uploadPdfFile(file) {
       `Analyzed "${res.filename || file.name}" — ATS Score: ${res.ats_score}/100 (${res.grade})`,
       "success"
     );
+    showToast("Resume analyzed successfully!", "success");
     await loadResumes(res.resume_id);
   } catch (err) {
     showUploadStatus(err.message, "error");
+    showToast(err.message, "error");
   }
+}
+
+function setupApiModal() {
+  const modal = el("apiModal");
+  const input = el("apiUrlInput");
+  if (!modal || !input) return;
+
+  const openModal = () => {
+    input.value = getApiBaseUrl();
+    modal.classList.remove("hidden");
+    input.focus();
+  };
+  const closeModal = () => modal.classList.add("hidden");
+
+  el("apiConfigBtn")?.addEventListener("click", openModal);
+  el("closeApiModalBtn")?.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  el("resetApiUrlBtn")?.addEventListener("click", async () => {
+    localStorage.removeItem("API_BASE_URL");
+    syncApiDocsLink();
+    closeModal();
+    showToast("Reset to default API URL.", "info");
+    await Promise.all([checkBackendHealth(), loadSampleJds(), loadResumes()]);
+  });
+
+  el("saveApiUrlBtn")?.addEventListener("click", async () => {
+    const cleaned = input.value.trim().replace(/\/+$/, "");
+    if (cleaned) localStorage.setItem("API_BASE_URL", cleaned);
+    else localStorage.removeItem("API_BASE_URL");
+    syncApiDocsLink();
+    closeModal();
+    showToast("API URL updated.", "success");
+    await Promise.all([checkBackendHealth(), loadSampleJds(), loadResumes()]);
+  });
 }
 
 function setupEvents() {
@@ -417,12 +537,13 @@ function setupEvents() {
     const jobDescription = el("jdInput").value.trim();
     const jobTitle = el("jobTitleInput").value.trim() || "Target Role";
     if (jobDescription.length < 20) {
-      alert("Please enter a job description of at least 20 characters.");
+      showToast("Enter a job description of at least 20 characters.", "error");
       return;
     }
 
     const btn = el("runMatchBtn");
     btn.disabled = true;
+    const origHtml = btn.innerHTML;
     btn.textContent = "Matching...";
     try {
       const match = await fetchJson("/match-job", {
@@ -435,13 +556,14 @@ function setupEvents() {
         }),
       });
       renderMatchResult(match);
+      showToast(`Job match complete (${match.match_score}% fit)`, "success");
       const history = await fetchJson(`/api/resumes/${state.activeResumeId}/matches`);
       renderMatchHistory(history);
     } catch (err) {
-      alert(err.message);
+      showToast(err.message, "error");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Analyze Job Match";
+      btn.innerHTML = origHtml;
     }
   });
 
@@ -449,22 +571,11 @@ function setupEvents() {
     if (!state.activeRawText) return;
     await navigator.clipboard.writeText(state.activeRawText);
     el("copyTextBtn").textContent = "Copied!";
+    showToast("Extracted text copied to clipboard.", "success");
     setTimeout(() => (el("copyTextBtn").textContent = "Copy Text"), 1500);
   });
 
-  el("apiConfigBtn")?.addEventListener("click", async () => {
-    const current = getApiBaseUrl();
-    const next = window.prompt(
-      "Enter Backend API URL (leave empty for same-origin, e.g. https://your-app.onrender.com):",
-      current
-    );
-    if (next === null) return;
-    const cleaned = next.trim().replace(/\/+$/, "");
-    if (cleaned) localStorage.setItem("API_BASE_URL", cleaned);
-    else localStorage.removeItem("API_BASE_URL");
-    syncApiDocsLink();
-    await Promise.all([loadSampleJds(), loadResumes()]);
-  });
+  setupApiModal();
 
   el("exportReportBtn").addEventListener("click", () => {
     if (!state.activeAnalysis) return;
@@ -483,7 +594,8 @@ function setupEvents() {
 }
 
 (async function init() {
+  initTheme();
   syncApiDocsLink();
   setupEvents();
-  await Promise.all([loadSampleJds(), loadResumes()]);
+  await Promise.all([checkBackendHealth(), loadSampleJds(), loadResumes()]);
 })();
