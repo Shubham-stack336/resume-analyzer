@@ -249,6 +249,7 @@ async function selectResume(resumeId) {
   renderAnalysis(analysisData);
   el("rawTextPre").textContent = textData.text;
   renderMatchHistory(historyData);
+  trigger3DReveal(".kpi-card, #tab-overview > *");
 }
 
 function renderAnalysis(data) {
@@ -405,6 +406,7 @@ function renderMatchResult(match) {
   el("matchBulletTips").innerHTML = match.tailored_bullet_tips
     .map((t) => `<li>${escapeHtml(t)}</li>`)
     .join("");
+  trigger3DReveal("#matchResults > *");
 }
 
 function renderMatchHistory(items) {
@@ -593,9 +595,78 @@ function setupEvents() {
   });
 }
 
+function trigger3DReveal(selector) {
+  document.querySelectorAll(selector).forEach((node) => {
+    node.classList.remove("animate-3d-in");
+    void node.offsetWidth;
+    node.classList.add("animate-3d-in");
+  });
+}
+
+function init3DEffects() {
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (prefersReduced || !canHover) return;
+
+  const tiltSelectors = ".kpi-card, .feature-tile, .skill-cat-box, .score-card, .upload-card, .empty-state";
+  let activeEl = null;
+  let rafId = null;
+
+  const resetEl = (node) => {
+    if (!node) return;
+    node.classList.remove("is-tilting");
+    node.style.removeProperty("--rx");
+    node.style.removeProperty("--ry");
+    node.style.removeProperty("--tz");
+  };
+
+  document.addEventListener("mousemove", (e) => {
+    const target = e.target.closest(tiltSelectors);
+    if (activeEl && activeEl !== target) {
+      resetEl(activeEl);
+    }
+    if (!target) {
+      activeEl = null;
+      return;
+    }
+    activeEl = target;
+
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      if (!activeEl) return;
+      const rect = activeEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const maxTilt = activeEl.classList.contains("empty-state")
+        ? 3.5
+        : activeEl.classList.contains("score-card") || activeEl.classList.contains("upload-card")
+          ? 5.0
+          : 9.0;
+      const rx = ((0.5 - py) * 2 * maxTilt).toFixed(2);
+      const ry = ((px - 0.5) * 2 * maxTilt).toFixed(2);
+
+      activeEl.classList.add("is-tilting");
+      activeEl.style.setProperty("--rx", `${rx}deg`);
+      activeEl.style.setProperty("--ry", `${ry}deg`);
+      activeEl.style.setProperty("--tz", "10px");
+      activeEl.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+      activeEl.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    });
+  });
+
+  document.addEventListener("mouseleave", () => {
+    if (activeEl) {
+      resetEl(activeEl);
+      activeEl = null;
+    }
+  });
+}
+
 (async function init() {
   initTheme();
   syncApiDocsLink();
   setupEvents();
+  init3DEffects();
   await Promise.all([checkBackendHealth(), loadSampleJds(), loadResumes()]);
 })();

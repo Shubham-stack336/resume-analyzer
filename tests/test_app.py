@@ -192,6 +192,14 @@ class TestResumeAPI(unittest.TestCase):
         self.assertEqual(r_cfg.status_code, 200)
         self.assertIn("API_BASE_URL", r_cfg.text)
 
+        r_fav = self.client.get("/favicon.ico")
+        self.assertEqual(r_fav.status_code, 200)
+        self.assertGreater(len(r_fav.content), 100)
+
+        r_manifest = self.client.get("/site.webmanifest")
+        self.assertEqual(r_manifest.status_code, 200)
+        self.assertIn("MIRAI AI", r_manifest.text)
+
     def test_vercel_entrypoint_exports_app(self):
         from api.index import app as vercel_app
 

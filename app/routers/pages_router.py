@@ -20,6 +20,18 @@ def frontend_config():
     )
 
 
+@router.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(FRONTEND_DIR / "favicon.ico", media_type="image/x-icon")
+
+
+@router.get("/site.webmanifest", include_in_schema=False)
+def webmanifest():
+    return FileResponse(
+        FRONTEND_DIR / "site.webmanifest", media_type="application/manifest+json"
+    )
+
+
 @router.get("/health")
 def health_check():
     return {"status": "ok", "service": "Resume Analyzer + Job Matcher"}

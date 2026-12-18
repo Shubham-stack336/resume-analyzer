@@ -4,7 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MIRAI AI — Resume Analyzer &amp; Job Matcher</title>
-  <link rel="icon" type="image/svg+xml" href="/static/mirai-favicon.svg" />
+  <link rel="icon" href="/static/mirai-favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/static/favicon-32x32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/static/favicon-16x16.png" sizes="16x16" type="image/png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0f1e3d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -15,6 +21,15 @@
     <span class="aurora-orb orb-violet"></span>
     <span class="aurora-orb orb-cyan"></span>
     <span class="aurora-orb orb-ice"></span>
+    <div class="cube-3d cube-1">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="cube-3d cube-2">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="cube-3d cube-3">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
   </div>
 
   <!-- Top Navigation -->
@@ -97,9 +112,13 @@
     <!-- Main Workspace -->
     <section class="workspace">
       <!-- Empty / Welcome Hero -->
-      <div id="emptyWorkspace" class="card empty-state">
+      <div id="emptyWorkspace" class="card empty-state card-3d">
         <div class="hero-logo-stage">
-          <img src="/static/mirai-logo.svg" alt="MIRAI AI Logo" class="hero-logo-img" />
+          <div class="hero-3d-orbit" aria-hidden="true">
+            <span class="orbit-ring ring-1"></span>
+            <span class="orbit-ring ring-2"></span>
+            <img src="/static/mirai-logo.svg" alt="MIRAI AI Logo" class="hero-logo-img" />
+          </div>
           <div class="hero-brand-lockup">
             <span class="mirai-wordmark hero-wordmark">MIRAI</span>
             <span class="mirai-ai-box hero-ai-box">AI</span>
@@ -185,6 +204,7 @@
             <div class="card score-card">
               <div class="score-hero">
                 <div class="gauge-wrap">
+                  <span class="gauge-orbit-3d" aria-hidden="true"></span>
                   <svg class="gauge" viewBox="0 0 120 120">
                     <circle class="gauge-bg" cx="60" cy="60" r="52" />
                     <circle id="atsGaugeFill" class="gauge-fill" cx="60" cy="60" r="52" />
@@ -284,6 +304,7 @@
               <div class="card score-card">
                 <div class="score-hero">
                   <div class="gauge-wrap">
+                    <span class="gauge-orbit-3d" aria-hidden="true"></span>
                     <svg class="gauge" viewBox="0 0 120 120">
                       <circle class="gauge-bg" cx="60" cy="60" r="52" />
                       <circle id="matchGaugeFill" class="gauge-fill" cx="60" cy="60" r="52" />

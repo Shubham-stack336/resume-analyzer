@@ -70,6 +70,10 @@
   padding: 0;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg);
@@ -542,6 +546,8 @@ body {
   gap: 8px;
   max-height: 420px;
   overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
 }
 
 .resume-item {
@@ -1343,6 +1349,347 @@ body {
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================
+   3D Motion, Perspective Depth & Interactive Tilt Layer
+   ========================================================= */
+
+.main-layout,
+.workspace,
+.kpi-strip,
+.feature-grid,
+.grid-2,
+.grid-3 {
+  perspective: 1100px;
+}
+
+/* Floating 3D Translucent Glass Cubes in Background */
+.cube-3d {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  transform-style: preserve-3d;
+  opacity: 0.42;
+}
+
+.cube-3d span {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  border: 1.5px solid rgba(109, 93, 252, 0.32);
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.14), rgba(34, 211, 238, 0.12));
+  box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(2px);
+}
+
+[data-theme="dark"] .cube-3d span {
+  border-color: rgba(56, 189, 248, 0.3);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(34, 211, 238, 0.1));
+}
+
+.cube-3d span:nth-child(1) { transform: translateZ(29px); }
+.cube-3d span:nth-child(2) { transform: rotateY(180deg) translateZ(29px); }
+.cube-3d span:nth-child(3) { transform: rotateY(90deg) translateZ(29px); }
+.cube-3d span:nth-child(4) { transform: rotateY(-90deg) translateZ(29px); }
+.cube-3d span:nth-child(5) { transform: rotateX(90deg) translateZ(29px); }
+.cube-3d span:nth-child(6) { transform: rotateX(-90deg) translateZ(29px); }
+
+.cube-1 {
+  top: 15%;
+  right: 7%;
+  animation: cubeSpin3D 16s linear infinite;
+}
+
+.cube-2 {
+  width: 42px;
+  height: 42px;
+  bottom: 14%;
+  left: 4%;
+  animation: cubeSpinReverse3D 20s linear infinite;
+}
+.cube-2 span:nth-child(1) { transform: translateZ(21px); }
+.cube-2 span:nth-child(2) { transform: rotateY(180deg) translateZ(21px); }
+.cube-2 span:nth-child(3) { transform: rotateY(90deg) translateZ(21px); }
+.cube-2 span:nth-child(4) { transform: rotateY(-90deg) translateZ(21px); }
+.cube-2 span:nth-child(5) { transform: rotateX(90deg) translateZ(21px); }
+.cube-2 span:nth-child(6) { transform: rotateX(-90deg) translateZ(21px); }
+
+.cube-3 {
+  width: 34px;
+  height: 34px;
+  top: 56%;
+  right: 3%;
+  animation: cubeSpin3D 13s linear infinite;
+}
+.cube-3 span:nth-child(1) { transform: translateZ(17px); }
+.cube-3 span:nth-child(2) { transform: rotateY(180deg) translateZ(17px); }
+.cube-3 span:nth-child(3) { transform: rotateY(90deg) translateZ(17px); }
+.cube-3 span:nth-child(4) { transform: rotateY(-90deg) translateZ(17px); }
+.cube-3 span:nth-child(5) { transform: rotateX(90deg) translateZ(17px); }
+.cube-3 span:nth-child(6) { transform: rotateX(-90deg) translateZ(17px); }
+
+@keyframes cubeSpin3D {
+  0%   { transform: perspective(900px) translateY(0px) rotateX(18deg) rotateY(0deg) rotateZ(0deg); }
+  50%  { transform: perspective(900px) translateY(-18px) rotateX(198deg) rotateY(180deg) rotateZ(20deg); }
+  100% { transform: perspective(900px) translateY(0px) rotateX(378deg) rotateY(360deg) rotateZ(0deg); }
+}
+
+@keyframes cubeSpinReverse3D {
+  0%   { transform: perspective(900px) translateY(0px) rotateX(0deg) rotateY(360deg) rotateZ(-12deg); }
+  50%  { transform: perspective(900px) translateY(14px) rotateX(180deg) rotateY(180deg) rotateZ(12deg); }
+  100% { transform: perspective(900px) translateY(0px) rotateX(360deg) rotateY(0deg) rotateZ(-12deg); }
+}
+
+/* Continuous 3D Brand Logo Animation in Topbar */
+.brand-logo-wrap {
+  transform-style: preserve-3d;
+  animation: miraiBrand3D 6s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.brand-logo-img {
+  transform: translateZ(10px);
+}
+
+.brand:hover .brand-logo-wrap {
+  animation-play-state: paused;
+  transform: perspective(600px) rotateY(-18deg) rotateX(10deg) translateZ(10px) scale(1.07);
+  box-shadow: 0 16px 32px rgba(109, 93, 252, 0.32);
+}
+
+@keyframes miraiBrand3D {
+  0%, 100% {
+    transform: perspective(650px) rotateX(4deg) rotateY(-10deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(650px) rotateX(-5deg) rotateY(12deg) translateY(-2px);
+  }
+}
+
+/* 3D Orbital Stage for Welcome Hero */
+.hero-3d-orbit {
+  position: relative;
+  width: 116px;
+  height: 100px;
+  display: grid;
+  place-items: center;
+  perspective: 750px;
+  transform-style: preserve-3d;
+  margin-bottom: 4px;
+}
+
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1.5px solid rgba(109, 93, 252, 0.35);
+}
+
+.orbit-ring.ring-1 {
+  width: 108px;
+  height: 108px;
+  border-top-color: rgba(34, 211, 238, 0.8);
+  border-right-color: transparent;
+  animation: orbitSpin1 7s linear infinite;
+}
+
+.orbit-ring.ring-2 {
+  width: 88px;
+  height: 88px;
+  border-color: rgba(56, 189, 248, 0.28);
+  border-bottom-color: rgba(139, 92, 246, 0.8);
+  border-left-color: transparent;
+  animation: orbitSpin2 10s linear infinite;
+}
+
+.hero-logo-img {
+  animation: miraiFloat3D 5s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+@keyframes miraiFloat3D {
+  0%, 100% {
+    transform: perspective(700px) translateY(0px) rotateX(6deg) rotateY(-12deg) translateZ(14px);
+  }
+  50% {
+    transform: perspective(700px) translateY(-8px) rotateX(-6deg) rotateY(14deg) translateZ(24px);
+  }
+}
+
+@keyframes orbitSpin1 {
+  0% { transform: rotateX(68deg) rotateY(14deg) rotateZ(0deg); }
+  100% { transform: rotateX(68deg) rotateY(14deg) rotateZ(360deg); }
+}
+
+@keyframes orbitSpin2 {
+  0% { transform: rotateX(58deg) rotateY(-24deg) rotateZ(360deg); }
+  100% { transform: rotateX(58deg) rotateY(-24deg) rotateZ(0deg); }
+}
+
+/* Interactive 3D Tilt, Internal Parallax & Specular Sheen on Cards */
+.card,
+.kpi-card,
+.feature-tile,
+.skill-cat-box {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform: perspective(950px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.22s ease;
+}
+
+.kpi-val,
+.score-meta h2,
+.skill-cat-box h4 {
+  transform: translateZ(14px);
+}
+
+.card::after,
+.kpi-card::after,
+.feature-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.36),
+    rgba(56, 189, 248, 0.12) 42%,
+    transparent 70%
+  );
+  transition: opacity 0.25s ease;
+}
+
+[data-theme="dark"] .card::after,
+[data-theme="dark"] .kpi-card::after,
+[data-theme="dark"] .feature-tile::after {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(103, 232, 249, 0.18),
+    rgba(139, 92, 246, 0.1) 42%,
+    transparent 70%
+  );
+}
+
+.is-tilting::after {
+  opacity: 1;
+}
+
+.kpi-card:hover,
+.feature-tile:hover,
+.skill-cat-box:hover {
+  box-shadow: 0 22px 38px -10px rgba(79, 70, 229, 0.22), 0 8px 16px rgba(14, 165, 233, 0.14);
+}
+
+/* 3D Tab & Resume Load Flip-In Entrance */
+.tab-panel.active > *,
+.animate-3d-in {
+  animation: panelRise3D 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tab-panel.active > *:nth-child(2) { animation-delay: 0.06s; }
+.tab-panel.active > *:nth-child(3) { animation-delay: 0.12s; }
+
+@keyframes panelRise3D {
+  from {
+    opacity: 0;
+    transform: perspective(950px) translateY(18px) rotateX(-8deg) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(950px) translateY(0) rotateX(0deg) scale(1);
+  }
+}
+
+/* 3D Multi-Layer Score Gauge with Orbiting Halo */
+.gauge-wrap {
+  transform-style: preserve-3d;
+  animation: gaugeBreath3D 6s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gauge-orbit-3d {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(109, 93, 252, 0.35);
+  border-top-color: rgba(34, 211, 238, 0.85);
+  border-bottom-color: rgba(139, 92, 246, 0.85);
+  pointer-events: none;
+  animation: orbitSpin1 9s linear infinite;
+}
+
+.gauge {
+  transform: rotate(-90deg) translateZ(10px);
+}
+
+.gauge-text {
+  transform: translateZ(24px);
+  text-shadow: 0 6px 14px rgba(15, 30, 61, 0.12);
+}
+
+[data-theme="dark"] .gauge-text {
+  text-shadow: 0 6px 18px rgba(34, 211, 238, 0.2);
+}
+
+@keyframes gaugeBreath3D {
+  0%, 100% {
+    transform: perspective(700px) rotateX(3deg) rotateY(-5deg);
+  }
+  50% {
+    transform: perspective(700px) rotateX(-3deg) rotateY(5deg) translateZ(6px);
+  }
+}
+
+.score-card:hover .gauge-wrap {
+  animation-play-state: paused;
+  transform: perspective(650px) translateZ(22px) rotateY(-10deg) rotateX(6deg) scale(1.05);
+}
+
+.btn-primary {
+  transform: perspective(500px) translateZ(0);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: perspective(500px) translateY(1px) scale(0.98);
+}
+
+.resume-item:hover {
+  transform: perspective(700px) translateX(4px) translateZ(6px);
+}
+
+.drop-icon-ring {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drop-zone:hover .drop-icon-ring,
+.drop-zone.drag-over .drop-icon-ring {
+  transform: perspective(500px) translateY(-5px) rotateX(14deg) scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cube-3d,
+  .orbit-ring,
+  .hero-logo-img,
+  .brand-logo-wrap,
+  .gauge-wrap,
+  .gauge-orbit-3d,
+  .tab-panel.active > *,
+  .animate-3d-in {
+    animation: none !important;
+  }
+  .card,
+  .kpi-card,
+  .feature-tile,
+  .skill-cat-box,
+  .gauge-wrap,
+  .brand-logo-wrap {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 @media (max-width: 1024px) {
