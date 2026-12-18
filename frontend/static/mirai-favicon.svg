@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F1B33"/>
+      <stop offset="100%" stop-color="#172A4D"/>
+    </linearGradient>
+    <linearGradient id="mLeft" x1="12" y1="14" x2="34" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+    <linearGradient id="mRight" x1="30" y1="50" x2="54" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#67E8F9"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bgGrad)"/>
+  <path d="M13 48V19C13 15.6 17.2 14.1 19.4 16.7L32 31.3L44.6 16.7C46.8 14.1 51 15.6 51 19V48C51 49.9 49.4 51.5 47.5 51.5H44.2C42.5 51.5 41 50.1 41 48.3V30.5L34.4 38.1C33.1 39.6 30.9 39.6 29.6 38.1L23 30.5V48.3C23 50.1 21.5 51.5 19.8 51.5H16.5C14.6 51.5 13 49.9 13 48Z" fill="url(#mLeft)" fill-opacity="0.9"/>
+  <path d="M51 48V19C51 15.6 46.8 14.1 44.6 16.7L29.6 34.1C30.9 35.6 33.1 35.6 34.4 34.1L41 26.5V48.3C41 50.1 42.5 51.5 44.2 51.5H47.5C49.4 51.5 51 49.9 51 48Z" fill="url(#mRight)" fill-opacity="0.92"/>
+</svg>

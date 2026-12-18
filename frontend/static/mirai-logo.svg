@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" fill="none">
+  <defs>
+    <!-- Left-to-right violet to cyan gradients matching MIRAI AI layered ribbon M -->
+    <linearGradient id="miraiLeftBack" x1="12" y1="10" x2="58" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="miraiLeftFront" x1="14" y1="22" x2="66" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#7DD3FC" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="miraiRightBack" x1="62" y1="12" x2="108" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="miraiRightFront" x1="54" y1="86" x2="106" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.78"/>
+      <stop offset="55%" stop-color="#67E8F9" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="miraiInnerFold" x1="34" y1="30" x2="86" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C4B5FD" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#E0F2FE" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#67E8F9" stop-opacity="0.7"/>
+    </linearGradient>
+    <filter id="softGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#6366F1" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#softGlow)">
+    <!-- Back ribbon layer (subtle offset like twin 3D M folds) -->
+    <path d="M16 82V26C16 20.5 22.8 18 26.4 22.2L60 61L93.6 22.2C97.2 18 104 20.5 104 26V82C104 85.5 101.2 88 97.8 88H92.5C89.5 88 87 85.5 87 82.5V46L64.8 71.2C62.2 74.1 57.8 74.1 55.2 71.2L33 46V82.5C33 85.5 30.5 88 27.5 88H22.2C18.8 88 16 85.5 16 82Z"
+          fill="url(#miraiLeftBack)" stroke="white" stroke-opacity="0.45" stroke-width="1"/>
+
+    <!-- Front shifted translucent glass layer -->
+    <path d="M22 76V18C22 12.6 28.7 10.1 32.3 14.3L60 46.5L87.7 14.3C91.3 10.1 98 12.6 98 18V76C98 79.4 95.3 82 92 82H87.2C84.2 82 81.8 79.6 81.8 76.6V37.5L64.5 57.5C62.1 60.3 57.9 60.3 55.5 57.5L38.2 37.5V76.6C38.2 79.6 35.8 82 32.8 82H28C24.7 82 22 79.4 22 76Z"
+          fill="url(#miraiInnerFold)" stroke="white" stroke-opacity="0.72" stroke-width="1.2"/>
+
+    <!-- Left diagonal ribbon highlight -->
+    <path d="M16 82V26C16 20.5 22.8 18 26.4 22.2L60 61L52.2 70L33 48V82.5C33 85.5 30.5 88 27.5 88H22.2C18.8 88 16 85.5 16 82Z"
+          fill="url(#miraiLeftFront)" stroke="white" stroke-opacity="0.5" stroke-width="0.9"/>
+
+    <!-- Right diagonal cyan ribbon highlight -->
+    <path d="M104 82V26C104 20.5 97.2 18 93.6 22.2L55.2 66.5C57.8 69.5 62.2 69.5 64.8 66.5L87 41V82.5C87 85.5 89.5 88 92.5 88H97.8C101.2 88 104 85.5 104 82Z"
+          fill="url(#miraiRightFront)" stroke="white" stroke-opacity="0.6" stroke-width="0.9"/>
+  </g>
+</svg>

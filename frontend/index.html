@@ -3,34 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ResumeIQ — Resume Analyzer &amp; Job Matcher</title>
+  <title>MIRAI AI — Resume Analyzer &amp; Job Matcher</title>
+  <link rel="icon" type="image/svg+xml" href="/static/mirai-favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <div class="bg-mesh" aria-hidden="true"></div>
+  <div class="bg-aurora" aria-hidden="true">
+    <span class="aurora-orb orb-violet"></span>
+    <span class="aurora-orb orb-cyan"></span>
+    <span class="aurora-orb orb-ice"></span>
+  </div>
 
   <!-- Top Navigation -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <path d="m9 15 2 2 4-4"/>
-          </svg>
+      <a href="/" class="brand" aria-label="MIRAI AI Home">
+        <div class="brand-logo-wrap" aria-hidden="true">
+          <img src="/static/mirai-logo.svg" alt="" class="brand-logo-img" />
         </div>
-        <div>
+        <div class="brand-text">
           <div class="brand-title-row">
-            <h1>ResumeIQ</h1>
-            <span class="version-pill">ATS + Matcher</span>
+            <h1 class="mirai-wordmark">MIRAI</h1>
+            <span class="mirai-ai-box">AI</span>
+            <span class="brand-divider" aria-hidden="true"></span>
+            <span class="suite-pill">Resume Analyzer</span>
           </div>
-          <p class="subtitle">AI-free deterministic ATS audit, skill extraction &amp; job fit scoring</p>
+          <p class="subtitle">INTELLIGENCE, AHEAD OF ITS TIME.</p>
         </div>
-      </div>
+      </a>
 
       <div class="topbar-actions">
         <span id="serverStatusPill" class="server-pill" title="Backend connection status">
@@ -95,34 +98,42 @@
     <section class="workspace">
       <!-- Empty / Welcome Hero -->
       <div id="emptyWorkspace" class="card empty-state">
-        <div class="hero-badge">ATS &amp; Job Fit Studio</div>
-        <h2>Turn Your Resume Into an Interview Magnet</h2>
+        <div class="hero-logo-stage">
+          <img src="/static/mirai-logo.svg" alt="MIRAI AI Logo" class="hero-logo-img" />
+          <div class="hero-brand-lockup">
+            <span class="mirai-wordmark hero-wordmark">MIRAI</span>
+            <span class="mirai-ai-box hero-ai-box">AI</span>
+          </div>
+          <span class="hero-tagline">INTELLIGENCE, AHEAD OF ITS TIME.</span>
+        </div>
+
+        <h2>Smart Resume Analyzer &amp; Job Fit Intelligence</h2>
         <p class="hero-sub">
-          Upload a PDF resume on the left (or choose one from your library) to get an instant
-          100-point ATS audit, categorized skill map, and side-by-side job description matching.
+          Upload a PDF resume on the left (or pick one from your library) to unlock a 100-point ATS
+          readiness audit, categorized skill map, and weighted job description compatibility.
         </p>
 
         <div class="feature-grid">
           <div class="feature-tile">
-            <div class="feature-icon indigo">
+            <div class="feature-icon violet">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             </div>
             <h3>ATS Readiness Score</h3>
             <p>6-factor audit across structure, contact links, skills, metrics, and action verbs.</p>
           </div>
           <div class="feature-tile">
-            <div class="feature-icon emerald">
+            <div class="feature-icon cyan">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             </div>
             <h3>Job Description Matcher</h3>
-            <p>Weighted skill match + TF-IDF similarity showing exact missing keywords.</p>
+            <p>Weighted skill match + TF-IDF similarity revealing exact missing keywords.</p>
           </div>
           <div class="feature-tile">
-            <div class="feature-icon amber">
+            <div class="feature-icon navy">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             </div>
             <h3>Role Recommendations</h3>
-            <p>Automatic best-fit tech role detection with tailored bullet improvement tips.</p>
+            <p>Best-fit tech role detection with tailored bullet improvement guidance.</p>
           </div>
         </div>
       </div>
